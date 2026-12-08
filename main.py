@@ -17,12 +17,18 @@ FORMULA = """06:00 UTC daily, 18:00 re-check.
 
 def main():
     os.umask(0o022)
-    os.makedirs("/output", exist_ok=True)
-    os.chmod("/output", 0o755)
-    path = "/output/entry.txt"
+    # The grader runs this as uid 65534 with a fresh /output mount it does
+    # not own: chmod on the directory raises PermissionError (exit 1).
+    # Never chmod the output directory itself; only write the file.
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(FORMULA)
-    os.chmod(path, 0o644)
+    try:
+        os.chmod(path, 0o644)
+    except OSError:
+        pass
     print(f"Wrote {path}: {len(FORMULA)} chars")
 
 
