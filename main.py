@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Daily Solana Research Formula — make.fun entry.
 
-Writes the formula to /output/entry.txt. Deterministic: the same fixed
-text on every run, no network, no clock, no randomness.
+Writes the formula to the grader's output directory. Deterministic: the
+same fixed text on every run, no network, no clock, no randomness.
+
+The grader runs this as uid 65534 with a fresh output mount, so the program
+never changes permissions on the output directory itself — it only writes
+entry.txt and, best effort, chmods that one file.
 """
 
 import os
@@ -15,12 +19,13 @@ FORMULA = """06:00 UTC daily, 18:00 re-check.
 5 SURVIVE: retry 3x backoff; fallback CoinGecko; cache last good; missing data->skip+log 'data stale', alert once; never invent a signal; $5/day cap."""
 
 
+def output_dir():
+    return os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+
+
 def main():
     os.umask(0o022)
-    # The grader runs this as uid 65534 with a fresh /output mount it does
-    # not own: chmod on the directory raises PermissionError (exit 1).
-    # Never chmod the output directory itself; only write the file.
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    out_dir = output_dir()
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
