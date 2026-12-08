@@ -23,6 +23,7 @@ def main():
     with open(path, "w", encoding="utf-8") as f:
         f.write(FORMULA)
     os.chmod(path, 0o644)
+    print(f"Wrote {path}: {len(FORMULA)} chars")
 
 
 if __name__ == "__main__":
